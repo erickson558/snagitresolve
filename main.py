@@ -13,7 +13,6 @@ from app.frontend.ui import SnagitRepairApp
 
 def main() -> None:
     if not is_admin():
-        print("Se necesitan privilegios de administrador. Relanzando...")
         relaunch_as_admin()
         return
 

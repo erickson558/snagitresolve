@@ -10,6 +10,9 @@ import subprocess
 import sys
 
 
+_CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+
+
 def is_admin() -> bool:
     """Retorna True si el proceso actual tiene privilegios de Administrador."""
     try:
@@ -34,10 +37,10 @@ def relaunch_as_admin() -> None:
         params = f'"{os.path.abspath(sys.argv[0])}"'
 
     try:
-        ctypes.windll.shell32.ShellExecuteW(None, "runas", executable, params, None, 1)
+        ctypes.windll.shell32.ShellExecuteW(None, "runas", executable, params, None, 0)
         sys.exit(0)
     except Exception as e:
-        print(f"No se pudo elevar privilegios: {e}")
+        _ = e
         sys.exit(1)
 
 
@@ -47,6 +50,9 @@ def run_cmd(cmd, shell: bool = False) -> tuple[int, str]:
     Nunca lanza excepciones; los errores se devuelven como string.
     """
     try:
+        startupinfo = subprocess.STARTUPINFO()
+        startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        startupinfo.wShowWindow = 0
         result = subprocess.run(
             cmd,
             shell=shell,
@@ -54,6 +60,8 @@ def run_cmd(cmd, shell: bool = False) -> tuple[int, str]:
             text=True,
             encoding="utf-8",
             errors="replace",
+            startupinfo=startupinfo,
+            creationflags=_CREATE_NO_WINDOW,
         )
         output = (result.stdout or "") + (result.stderr or "")
         return result.returncode, output.strip()

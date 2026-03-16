@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Version](https://img.shields.io/badge/version-1.0.1-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)
 ![Python](https://img.shields.io/badge/python-3.10%2B-brightgreen)
 ![License](https://img.shields.io/badge/license-Apache%202.0-orange)
@@ -10,6 +10,8 @@
 </div>
 
 Herramienta de diagnóstico y reparación automática para **Snagit de TechSmith** cuando deja de responder o no abre tras salir del modo de **hibernación** en Windows.
+
+Ahora incluye modo silencioso (sin ventanas CMD), configuración persistente y controles avanzados en la GUI.
 
 ---
 
@@ -40,6 +42,8 @@ Después de que Windows entra en hibernación o suspensión profunda, Snagit pue
 | 8 | Detecta automáticamente la ruta del ejecutable de Snagit (2023 y 2024) |
 | 9 | Lanza `SnagitCapture.exe` y `SnagitEditor.exe` |
 | 10 | Genera un log detallado en el Escritorio |
+
+Nota: desde la versión `1.0.1`, el log principal se guarda como `log.txt` junto al `.py` o `.exe`, con timestamp en cada línea.
 
 ---
 
@@ -91,10 +95,26 @@ pyinstaller --onefile --windowed ^
     --icon=Snagit_23539.ico ^
     --name=SnagitResolver ^
     --add-data "Snagit_23539.ico;." ^
+    --distpath "." ^
     main.py
 ```
 
-El ejecutable queda en `dist\SnagitResolver.exe`. Es completamente portátil — no requiere instalación de Python.
+El ejecutable queda en `SnagitResolver.exe` en la misma carpeta del proyecto. Es completamente portátil y no requiere instalación de Python.
+
+---
+
+## Configuración (`config.json`)
+
+Al iniciar, la app lee o crea `config.json` en el mismo directorio del `.py` o `.exe`.
+
+Parámetros soportados:
+
+- `ui.auto_start`: inicia reparación automáticamente al abrir.
+- `ui.auto_close_enabled`: habilita autocierre.
+- `ui.auto_close_seconds`: segundos del autocierre (10-3600).
+- `ui.width`, `ui.height`, `ui.pos_x`, `ui.pos_y`: tamaño y posición de ventana.
+
+Todos los cambios de GUI se autoguardan en tiempo real.
 
 ---
 
@@ -187,6 +207,17 @@ Las contribuciones son bienvenidas:
 - Sistema de logging centralizado con callbacks
 - CI/CD con GitHub Actions para build y release automático
 - Licencia Apache 2.0
+
+### v1.0.1 — 2026-03-16
+- Modo silencioso completo: sin ventanas CMD externas
+- `log.txt` en carpeta de ejecución con timestamp por línea
+- `config.json` persistente y autoguardado en cambios de GUI
+- Botón `Salir`
+- Auto inicio opcional con checkbox
+- Auto cierre configurable con checkbox y countdown en barra de estado
+- Menú superior con `About`
+- Atajos de teclado (`Ctrl+R`, `Ctrl+L`, `Esc`, `F1`)
+- La app recuerda tamaño y ubicación de la ventana
 
 ---
 

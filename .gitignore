@@ -11,6 +11,10 @@ dist/
 
 # Logs generados por la app
 *.log
+log.txt
+
+# Binario generado localmente
+SnagitResolver.exe
 
 # Bytecode Python
 __pycache__/
