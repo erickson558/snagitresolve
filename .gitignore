@@ -1,0 +1,33 @@
+# Entornos virtuales
+.venv/
+venv/
+env/
+.env
+
+# Artefactos de PyInstaller
+build/
+dist/
+*.spec
+
+# Logs generados por la app
+*.log
+
+# Bytecode Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Caché de herramientas
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# IDEs
+.vscode/
+.idea/
+*.suo
+*.user
+
+# Sistema operativo
+Thumbs.db
+desktop.ini

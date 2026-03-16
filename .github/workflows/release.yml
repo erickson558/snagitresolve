@@ -1,0 +1,105 @@
+name: Build and Release
+
+# Se dispara en cada push a main
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write   # necesario para crear tags y releases
+
+jobs:
+  build-and-release:
+    name: Build exe & publish release
+    runs-on: windows-latest
+
+    steps:
+      # 1. Checkout del código
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # necesario para listar tags existentes
+
+      # 2. Configurar Python
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 3. Instalar PyInstaller
+      - name: Install build dependencies
+        run: pip install pyinstaller>=6.0
+
+      # 4. Leer versión desde version.py
+      - name: Read version
+        id: version
+        shell: pwsh
+        run: |
+          $ver = python -c "from version import __version__; print(__version__)"
+          Write-Output "VERSION=$ver" >> $env:GITHUB_OUTPUT
+          Write-Output "TAG=v$ver"    >> $env:GITHUB_OUTPUT
+          Write-Host "Detected version: $ver"
+
+      # 5. Verificar si el tag ya existe (evita duplicar releases)
+      - name: Check if tag exists
+        id: tag_check
+        shell: pwsh
+        run: |
+          git fetch --tags
+          $tag = "v${{ steps.version.outputs.VERSION }}"
+          $exists = git tag -l $tag
+          if ($exists) {
+            Write-Host "Tag $tag already exists – skipping release."
+            "TAG_EXISTS=true" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Host "Tag $tag is new – will create release."
+            "TAG_EXISTS=false" >> $env:GITHUB_OUTPUT
+          }
+
+      # 6. Compilar ejecutable con PyInstaller
+      - name: Build executable
+        if: steps.tag_check.outputs.TAG_EXISTS == 'false'
+        shell: pwsh
+        run: |
+          pyinstaller `
+            --onefile `
+            --windowed `
+            --icon=Snagit_23539.ico `
+            --name=SnagitResolver `
+            --add-data "Snagit_23539.ico;." `
+            main.py
+
+      # 7. Crear tag git
+      - name: Create Git tag
+        if: steps.tag_check.outputs.TAG_EXISTS == 'false'
+        shell: pwsh
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag ${{ steps.version.outputs.TAG }}
+          git push origin ${{ steps.version.outputs.TAG }}
+
+      # 8. Publicar GitHub Release con el .exe adjunto
+      - name: Create GitHub Release
+        if: steps.tag_check.outputs.TAG_EXISTS == 'false'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.TAG }}
+          name: "SnagIt Resolver ${{ steps.version.outputs.TAG }}"
+          body: |
+            ## SnagIt Resolver ${{ steps.version.outputs.TAG }}
+
+            Soluciona el problema de Snagit que no abre tras hibernación en Windows.
+
+            ### Instalación
+            1. Descarga `SnagitResolver.exe`
+            2. Clic derecho → **Ejecutar como administrador**
+            3. Presiona **▶ Iniciar reparación**
+
+            ### Novedades
+            Ver [Changelog](https://github.com/${{ github.repository }}/blob/main/README.md#changelog)
+          files: dist/SnagitResolver.exe
+          draft: false
+          prerelease: false
+          generate_release_notes: true

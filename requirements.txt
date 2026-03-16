@@ -1,0 +1,7 @@
+# SnagIt Resolver — dependencias
+#
+# Runtime: solo librería estándar de Python (tkinter, subprocess, ctypes, os,
+#          sys, threading, datetime). No se requieren paquetes externos.
+#
+# Herramientas de build (instalación única para el desarrollador):
+pyinstaller>=6.0
